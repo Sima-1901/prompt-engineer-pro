@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Engineer Pro - 智能提示词生成器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --secondary: #8B5CF6;
+            --accent: #22D3EE;
+            --bg-dark: #0F172A;
+            --bg-card: #1E293B;
+            --bg-card-hover: #273548;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --border: #334155;
+            --success: #10B981;
+            --error: #EF4444;
+            --warning: #F59E0B;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo span {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: block;
+            font-weight: 400;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .model-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .model-select {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .model-select:hover, .model-select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .input-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            transition: all 0.2s;
+        }
+
+        .input-textarea:hover, .input-textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .file-upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .file-upload-zone:hover, .file-upload-zone.drag-over {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .file-upload-zone input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .upload-text strong {
+            color: var(--primary);
+        }
+
+        .image-preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .image-preview {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--bg-dark);
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-preview .remove-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            background: rgba(0, 0, 0, 0.7);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .image-preview .remove-btn:hover {
+            background: var(--error);
+        }
+
+        .options-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .options-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-select {
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-generate {
+            flex: 1;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .output-area {
+            min-height: 200px;
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 16px;
+            position: relative;
+        }
+
+        .output-content {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .output-placeholder {
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .history-section {
+            margin-top: 30px;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: var(--bg-dark);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .history-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .history-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .history-item-title {
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .history-item-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .history-item-preview {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(20px);
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 20px;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .api-list {
+            margin-bottom: 24px;
+        }
+
+        .api-item {
+            background: var(--bg-dark);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+
+        .api-item:hover {
+            border-color: var(--primary);
+        }
+
+        .api-info h4 {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .api-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .api-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .form-input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        .dialog-section {
+            margin-top: 20px;
+        }
+
+        .dialog-item {
+            background: var(--bg-dark);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .dialog-role {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .dialog-role.user {
+            color: var(--accent);
+        }
+
+        .dialog-role.assistant {
+            color: var(--primary);
+        }
+
+        .dialog-content {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .dialog-remove {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .dialog-remove:hover {
+            background: var(--error);
+            color: white;
+        }
+
+        .add-dialog-btn {
+            width: 100%;
+            padding: 12px;
+            border: 1px dashed var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .add-dialog-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+        }
+
+        .toast.error {
+            border-color: var(--error);
+        }
+
+        .toast-icon {
+            font-size: 20px;
+        }
+
+        .toast.success .toast-icon {
+            color: var(--success);
+        }
+
+        .toast.error .toast-icon {
+            color: var(--error);
+        }
+
+        .test-result {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .test-result.success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .test-result.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+
+        .dialog-modal .modal {
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">✨</div>
+                <div>
+                    <h1>Prompt Engineer Pro</h1>
+                    <span>智能提示词生成器</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="openSettings()">
+                    <span>⚙️</span>
+                    API 设置
+                </button>
+            </div>
+        </header>
+
+        <main class="main-layout">
+            <div class="input-panel">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">📥 输入</h2>
+                    </div>
+
+                    <div class="model-selector">
+                        <select id="modelSelect" class="model-select">
+                            <option value="">选择大模型...</option>
+                        </select>
+                    </div>
+
+                    <div class="options-row">
+                        <div>
+                            <label class="input-label">生成类型</label>
+                            <select id="generationType" class="option-select">
+                                <option value="image">🖼️ 生图提示词</option>
+                                <option value="video">🎬 视频提示词</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="input-label">风格预设</label>
+                            <select id="stylePreset" class="option-select">
+                                <option value="realistic">📷 写实摄影</option>
+                                <option value="anime">🎨 动漫风格</option>
+                                <option value="cinematic">🎥 电影质感</option>
+                                <option value="artistic">🖌️ 艺术绘画</option>
+                                <option value="abstract">💫 抽象艺术</option>
+                                <option value="custom">⚡ 自定义</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">💬 描述你想要的内容</label>
+                        <textarea id="descriptionInput" class="input-textarea" placeholder="描述你想要的画面或视频场景，例如：&quot;一个未来城市的夜景，霓虹灯光，高耸的摩天大楼，飞行汽车&quot;"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">📎 上传参考图片（可选）</label>
+                        <div class="file-upload-zone" id="fileUploadZone">
+                            <input type="file" id="fileInput" accept="image/*" multiple>
+                            <div class="upload-icon">📷</div>
+                            <p class="upload-text">
+                                <strong>点击上传</strong> 或拖拽图片到这里<br>
+                                支持 JPG, PNG, WebP, GIF
+                            </p>
+                        </div>
+                        <div class="image-preview-container" id="imagePreviewContainer"></div>
+                    </div>
+
+                    <div class="dialog-section">
+                        <label class="input-label">💭 对话历史（可选）</label>
+                        <div id="dialogList"></div>
+                        <button class="add-dialog-btn" onclick="openDialogModal()">+ 添加对话</button>
+                    </div>
+
+                    <div class="input-group" style="margin-top: 20px;">
+                        <label class="input-label">📝 参考提示词（可选）</label>
+                        <textarea id="referencePrompt" class="input-textarea" placeholder="粘贴你想参考的现有提示词..." style="min-height: 80px;"></textarea>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary btn-generate" id="generateBtn" onclick="generatePrompt()">
+                            <span>🚀</span>
+                            生成提示词
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearAll()">
+                            <span>🗑️</span>
+                            清空
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="output-panel">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">📤 生成的提示词</h2>
+                    </div>
+
+                    <div class="output-area" id="outputArea">
+                        <div class="output-placeholder">
+                            <p>✨ 生成的提示词将显示在这里</p>
+                            <p style="margin-top: 8px; font-size: 13px;">填写左侧信息后点击生成</p>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-secondary copy-btn" id="copyBtn" style="display: none;" onclick="copyOutput()">
+                        📋 复制
+                    </button>
+                </div>
+
+                <div class="history-section panel" id="historyPanel" style="margin-top: 30px;">
+                    <div class="panel-header">
+                        <h2 class="panel-title">📜 历史记录</h2>
+                        <button class="btn btn-secondary btn-small" onclick="clearHistory()">清空历史</button>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <div class="history-empty">
+                            暂无历史记录
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">⚙️ API 设置</h3>
+                <button class="modal-close" onclick="closeSettings()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="api-list" id="apiList">
+                </div>
+
+                <button class="btn btn-primary" onclick="openAddApiModal()" style="width: 100%;">
+                    + 添加新的 API 配置
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="addApiModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="apiModalTitle">➕ 添加 API 配置</h3>
+                <button class="modal-close" onclick="closeAddApiModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">配置名称</label>
+                    <input type="text" id="apiName" class="form-input" placeholder="例如：我的 OpenAI">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">API 提供商</label>
+                    <select id="apiProvider" class="form-input" onchange="updateEndpointHint()">
+                        <option value="openai">OpenAI</option>
+                        <option value="anthropic">Anthropic (Claude)</option>
+                        <option value="google">Google Gemini</option>
+                        <option value="deepseek">DeepSeek</option>
+                        <option value="siliconflow">硅基流动</option>
+                        <option value="custom">自定义</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">API Endpoint</label>
+                    <input type="text" id="apiEndpoint" class="form-input" placeholder="https://api.openai.com/v1/chat/completions">
+                    <small id="endpointHint" style="color: var(--text-secondary); font-size: 12px; margin-top: 4px; display: block;"></small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">API Key</label>
+                    <input type="password" id="apiKey" class="form-input" placeholder="sk-...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">模型名称</label>
+                    <input type="text" id="apiModel" class="form-input" placeholder="gpt-4o">
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button class="btn btn-secondary" onclick="testApi()" style="flex: 1;">
+                        🧪 测试连接
+                    </button>
+                    <button class="btn btn-primary" onclick="saveApiConfig()" style="flex: 2;" id="saveApiBtn">
+                        💾 保存配置
+                    </button>
+                </div>
+
+                <div id="testResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay dialog-modal" id="dialogModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">💬 添加对话</h3>
+                <button class="modal-close" onclick="closeDialogModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">角色</label>
+                    <select id="dialogRole" class="form-input">
+                        <option value="user">用户 (User)</option>
+                        <option value="assistant">助手 (Assistant)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">对话内容</label>
+                    <textarea id="dialogContent" class="form-input" style="min-height: 100px;" placeholder="输入对话内容..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="addDialog()" style="width: 100%;">
+                    ✓ 添加对话
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <span class="toast-icon">✓</span>
+        <span class="toast-message"></span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'promptEngineerConfig';
+        const HISTORY_KEY = 'promptEngineerHistory';
+
+        let apiConfigs = [];
+        let dialogs = [];
+        let uploadedImages = [];
+        let editingApiId = null;
+
+        const defaultEndpoints = {
+            openai: 'https://api.openai.com/v1/chat/completions',
+            anthropic: 'https://api.anthropic.com/v1/messages',
+            google: 'https://generativelanguage.googleapis.com/v1beta/models',
+            deepseek: 'https://api.deepseek.com/v1/chat/completions',
+            siliconflow: 'https://api.siliconflow.cn/v1/chat/completions',
+            custom: ''
+        };
+
+        const defaultModels = {
+            openai: 'gpt-4o',
+            anthropic: 'claude-3-5-sonnet-20241022',
+            google: 'gemini-1.5-flash',
+            deepseek: 'deepseek-chat',
+            siliconflow: 'Qwen/Qwen2.5-7B-Instruct'
+        };
+
+        function init() {
+            loadConfigs();
+            renderApiList();
+            renderModelSelector();
+            renderHistory();
+            setupFileUpload();
+            updateEndpointHint();
+        }
+
+        function loadConfigs() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                apiConfigs = JSON.parse(stored);
+            } else {
+                apiConfigs = [
+                    {
+                        id: 'default-openai',
+                        name: 'OpenAI (示例)',
+                        provider: 'openai',
+                        endpoint: 'https://api.openai.com/v1/chat/completions',
+                        apiKey: '',
+                        model: 'gpt-4o'
+                    }
+                ];
+                saveConfigs();
+            }
+        }
+
+        function saveConfigs() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(apiConfigs));
+        }
+
+        function loadHistory() {
+            const stored = localStorage.getItem(HISTORY_KEY);
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        function saveHistory(history) {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+        }
+
+        function renderApiList() {
+            const list = document.getElementById('apiList');
+            if (apiConfigs.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 20px;">暂无 API 配置</p>';
+                return;
+            }
+
+            list.innerHTML = apiConfigs.map(api => `
+                <div class="api-item">
+                    <div class="api-info">
+                        <h4>${escapeHtml(api.name)}</h4>
+                        <p>${getProviderName(api.provider)} · ${escapeHtml(api.model)}</p>
+                    </div>
+                    <div class="api-actions">
+                        <button class="btn btn-secondary btn-small" onclick="editApi('${api.id}')">编辑</button>
+                        <button class="btn btn-secondary btn-small" onclick="deleteApi('${api.id}')" style="color: var(--error);">删除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderModelSelector() {
+            const select = document.getElementById('modelSelect');
+            const lastUsed = localStorage.getItem('lastUsedModel');
+
+            select.innerHTML = '<option value="">选择大模型...</option>' +
+                apiConfigs.map(api => `
+                    <option value="${api.id}" ${lastUsed === api.id ? 'selected' : ''}>
+                        ${escapeHtml(api.name)}
+                    </option>
+                `).join('');
+        }
+
+        function getProviderName(provider) {
+            const names = {
+                openai: 'OpenAI',
+                anthropic: 'Claude',
+                google: 'Gemini',
+                deepseek: 'DeepSeek',
+                siliconflow: '硅基流动',
+                custom: '自定义'
+            };
+            return names[provider] || provider;
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+            renderApiList();
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function openAddApiModal() {
+            editingApiId = null;
+            document.getElementById('apiModalTitle').textContent = '➕ 添加 API 配置';
+            document.getElementById('saveApiBtn').textContent = '💾 保存配置';
+            document.getElementById('apiName').value = '';
+            document.getElementById('apiProvider').value = 'openai';
+            document.getElementById('apiEndpoint').value = '';
+            document.getElementById('apiKey').value = '';
+            document.getElementById('apiModel').value = '';
+            document.getElementById('testResult').innerHTML = '';
+            updateEndpointHint();
+            document.getElementById('addApiModal').classList.add('active');
+        }
+
+        function closeAddApiModal() {
+            document.getElementById('addApiModal').classList.remove('active');
+        }
+
+        function editApi(id) {
+            const api = apiConfigs.find(a => a.id === id);
+            if (!api) return;
+
+            editingApiId = id;
+            document.getElementById('apiModalTitle').textContent = '✏️ 编辑 API 配置';
+            document.getElementById('saveApiBtn').textContent = '💾 更新配置';
+            document.getElementById('apiName').value = api.name;
+            document.getElementById('apiProvider').value = api.provider;
+            document.getElementById('apiEndpoint').value = api.endpoint;
+            document.getElementById('apiKey').value = api.apiKey;
+            document.getElementById('apiModel').value = api.model;
+            document.getElementById('testResult').innerHTML = '';
+            updateEndpointHint();
+
+            closeSettings();
+            document.getElementById('addApiModal').classList.add('active');
+        }
+
+        function deleteApi(id) {
+            if (confirm('确定要删除这个 API 配置吗？')) {
+                apiConfigs = apiConfigs.filter(a => a.id !== id);
+                saveConfigs();
+                renderApiList();
+                renderModelSelector();
+                showToast('配置已删除', 'success');
+            }
+        }
+
+        function updateEndpointHint() {
+            const provider = document.getElementById('apiProvider').value;
+            const hint = document.getElementById('endpointHint');
+            const endpointInput = document.getElementById('apiEndpoint');
+
+            const hints = {
+                openai: '例如: https://api.openai.com/v1/chat/completions',
+                anthropic: '例如: https://api.anthropic.com/v1/messages',
+                google: '例如: https://generativelanguage.googleapis.com/v1beta/models',
+                deepseek: '例如: https://api.deepseek.com/v1/chat/completions',
+                siliconflow: '例如: https://api.siliconflow.cn/v1/chat/completions',
+                custom: '输入你的自定义 API 地址'
+            };
+
+            hint.textContent = hints[provider] || '';
+            endpointInput.placeholder = defaultEndpoints[provider] || '';
+        }
+
+        async function testApi() {
+            const provider = document.getElementById('apiProvider').value;
+            const endpoint = document.getElementById('apiEndpoint').value;
+            const apiKey = document.getElementById('apiKey').value;
+            const model = document.getElementById('apiModel').value;
+            const resultDiv = document.getElementById('testResult');
+
+            resultDiv.innerHTML = '<div class="test-result" style="background: var(--bg-dark); border-color: var(--border); color: var(--text-secondary);">⏳ 正在测试连接...</div>';
+
+            try {
+                let success = false;
+                let errorMsg = '';
+
+                if (provider === 'anthropic') {
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-api-key': apiKey,
+                            'anthropic-version': '2023-06-01'
+                        },
+                        body: JSON.stringify({
+                            model: model,
+                            max_tokens: 10,
+                            messages: [{ role: 'user', content: 'Hi' }]
+                        })
+                    });
+
+                    if (response.ok) {
+                        success = true;
+                    } else {
+                        const err = await response.json().catch(() => ({}));
+                        errorMsg = err.error?.message || `HTTP ${response.status}`;
+                    }
+                } else if (provider === 'google') {
+                    const url = `${endpoint.includes('?') ? endpoint : endpoint + '?key=' + apiKey.split('/').pop()}`;
+                    const response = await fetch(`${endpoint}/${model}:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: 'Hi' }] }] })
+                    });
+
+                    success = response.ok;
+                    if (!success) {
+                        const err = await response.json().catch(() => ({}));
+                        errorMsg = err.error?.message || `HTTP ${response.status}`;
+                    }
+                } else {
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: model,
+                            messages: [{ role: 'user', content: 'Hi' }],
+                            max_tokens: 10
+                        })
+                    });
+
+                    if (response.ok) {
+                        success = true;
+                    } else {
+                        const err = await response.json().catch(() => ({}));
+                        errorMsg = err.error?.message || `HTTP ${response.status}`;
+                    }
+                }
+
+                if (success) {
+                    resultDiv.innerHTML = '<div class="test-result success">✅ 连接成功！API 配置正确</div>';
+                } else {
+                    resultDiv.innerHTML = `<div class="test-result error">❌ 连接失败: ${errorMsg}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="test-result error">❌ 连接错误: ${error.message}</div>`;
+            }
+        }
+
+        function saveApiConfig() {
+            const name = document.getElementById('apiName').value.trim();
+            const provider = document.getElementById('apiProvider').value;
+            const endpoint = document.getElementById('apiEndpoint').value.trim();
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const model = document.getElementById('apiModel').value.trim();
+
+            if (!name || !endpoint || !apiKey || !model) {
+                showToast('请填写所有必填字段', 'error');
+                return;
+            }
+
+            if (editingApiId) {
+                const index = apiConfigs.findIndex(a => a.id === editingApiId);
+                if (index !== -1) {
+                    apiConfigs[index] = { id: editingApiId, name, provider, endpoint, apiKey, model };
+                }
+                showToast('配置已更新', 'success');
+            } else {
+                const newApi = {
+                    id: 'api-' + Date.now(),
+                    name,
+                    provider,
+                    endpoint,
+                    apiKey,
+                    model
+                };
+                apiConfigs.push(newApi);
+                showToast('配置已保存', 'success');
+            }
+
+            saveConfigs();
+            renderApiList();
+            renderModelSelector();
+            closeAddApiModal();
+        }
+
+        function setupFileUpload() {
+            const zone = document.getElementById('fileUploadZone');
+            const input = document.getElementById('fileInput');
+
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                handleFiles(e.dataTransfer.files);
+            });
+
+            input.addEventListener('change', () => {
+                handleFiles(input.files);
+                input.value = '';
+            });
+        }
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    uploadedImages.push({
+                        id: Date.now() + Math.random(),
+                        data: e.target.result,
+                        name: file.name
+                    });
+                    renderImagePreviews();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderImagePreviews() {
+            const container = document.getElementById('imagePreviewContainer');
+            container.innerHTML = uploadedImages.map(img => `
+                <div class="image-preview">
+                    <img src="${img.data}" alt="${escapeHtml(img.name)}">
+                    <button class="remove-btn" onclick="removeImage('${img.id}')">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removeImage(id) {
+            uploadedImages = uploadedImages.filter(img => img.id != id);
+            renderImagePreviews();
+        }
+
+        function openDialogModal() {
+            document.getElementById('dialogRole').value = 'user';
+            document.getElementById('dialogContent').value = '';
+            document.getElementById('dialogModal').classList.add('active');
+        }
+
+        function closeDialogModal() {
+            document.getElementById('dialogModal').classList.remove('active');
+        }
+
+        function addDialog() {
+            const role = document.getElementById('dialogRole').value;
+            const content = document.getElementById('dialogContent').value.trim();
+
+            if (!content) {
+                showToast('请输入对话内容', 'error');
+                return;
+            }
+
+            dialogs.push({ role, content });
+            renderDialogs();
+            closeDialogModal();
+        }
+
+        function renderDialogs() {
+            const container = document.getElementById('dialogList');
+
+            if (dialogs.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = dialogs.map((d, i) => `
+                <div class="dialog-item">
+                    <button class="dialog-remove" onclick="removeDialog(${i})">×</button>
+                    <div class="dialog-role ${d.role}">${d.role === 'user' ? '用户' : '助手'}</div>
+                    <div class="dialog-content">${escapeHtml(d.content)}</div>
+                </div>
+            `).join('');
+        }
+
+        function removeDialog(index) {
+            dialogs.splice(index, 1);
+            renderDialogs();
+        }
+
+        async function generatePrompt() {
+            const modelId = document.getElementById('modelSelect').value;
+            const description = document.getElementById('descriptionInput').value.trim();
+            const generationType = document.getElementById('generationType').value;
+            const stylePreset = document.getElementById('stylePreset').value;
+            const referencePrompt = document.getElementById('referencePrompt').value.trim();
+
+            if (!modelId) {
+                showToast('请先选择一个大模型', 'error');
+                return;
+            }
+
+            if (!description && uploadedImages.length === 0) {
+                showToast('请输入描述或上传参考图片', 'error');
+                return;
+            }
+
+            const api = apiConfigs.find(a => a.id === modelId);
+            if (!api) {
+                showToast('未找到选定的 API 配置', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span> 生成中...';
+
+            try {
+                const systemPrompt = buildSystemPrompt(generationType, stylePreset);
+                const userPrompt = buildUserPrompt(description, uploadedImages, dialogs, referencePrompt);
+
+                let response;
+                if (api.provider === 'anthropic') {
+                    response = await callAnthropic(api, systemPrompt, userPrompt);
+                } else if (api.provider === 'google') {
+                    response = await callGoogle(api, systemPrompt, userPrompt);
+                } else {
+                    response = await callOpenAICompatible(api, systemPrompt, userPrompt);
+                }
+
+                document.getElementById('outputArea').innerHTML = `<div class="output-content">${escapeHtml(response)}</div>`;
+                document.getElementById('copyBtn').style.display = 'block';
+
+                const history = loadHistory();
+                history.unshift({
+                    id: Date.now(),
+                    time: new Date().toLocaleString('zh-CN'),
+                    model: api.name,
+                    type: generationType,
+                    input: description,
+                    output: response,
+                    hasImages: uploadedImages.length > 0
+                });
+
+                if (history.length > 20) history.pop();
+                saveHistory(history);
+                renderHistory();
+
+                localStorage.setItem('lastUsedModel', modelId);
+                showToast('提示词生成成功！', 'success');
+
+            } catch (error) {
+                document.getElementById('outputArea').innerHTML = `<div class="output-content" style="color: var(--error);">生成失败: ${escapeHtml(error.message)}</div>`;
+                showToast('生成失败: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>🚀</span> 生成提示词';
+            }
+        }
+
+        function buildSystemPrompt(type, style) {
+            const typeInstruction = type === 'image'
+                ? '你是一个专业的AI图像生成提示词工程师。你的任务是根据用户的需求生成详细、精准的英文提示词，用于Midjourney、Stable Diffusion、DALL-E等图像生成AI。'
+                : '你是一个专业的AI视频生成提示词工程师。你的任务是根据用户的需求生成详细、精准的提示词，用于Sora、Runway、Pika等视频生成AI。';
+
+            const styleInstructions = {
+                realistic: '提示词应该注重写实摄影风格，包括光影、构图、景深、相机设置等细节。',
+                anime: '提示词应该注重动漫/插画风格，包括动漫美学、角色设计、动画渲染等细节。',
+                cinematic: '提示词应该注重电影质感，包括电影级光影、色彩分级、镜头语言、电影构图等。',
+                artistic: '提示词应该注重艺术绘画风格，包括艺术媒介、绘画技法、艺术史风格引用等。',
+                abstract: '提示词应该注重抽象艺术表达，包括几何形状、色彩关系、概念元素等。',
+                custom: '根据用户的具体描述生成最适合的提示词风格。'
+            };
+
+            return `${typeInstruction}
+
+风格指导: ${styleInstructions[style]}
+
+生成要求:
+1. 生成简洁有力的英文提示词，用逗号分隔关键词
+2. 包含主题、主体、动作/状态、环境、构图、光线、风格、质量标签等要素
+3. 如果用户上传了参考图片，分析图片风格并融入提示词
+4. 如果有对话历史作为参考，提取其中的关键信息
+5. 适当添加增强质量的标签，如 4k, 8k, masterpiece, best quality 等
+6. 如果是视频提示词，还需包含时间、运动、节奏等动态元素描述`;
+        }
+
+        function buildUserPrompt(description, images, dialogs, reference) {
+            let prompt = '';
+
+            if (description) {
+                prompt += `用户需求: ${description}\n\n`;
+            }
+
+            if (images.length > 0) {
+                prompt += `用户上传了 ${images.length} 张参考图片，请分析图片的风格、构图、色彩、光影等特征，并融入生成的提示词中。\n\n`;
+            }
+
+            if (dialogs.length > 0) {
+                prompt += '对话历史参考:\n';
+                dialogs.forEach(d => {
+                    const role = d.role === 'user' ? '用户' : '助手';
+                    prompt += `${role}: ${d.content}\n`;
+                });
+                prompt += '\n';
+            }
+
+            if (reference) {
+                prompt += `参考提示词:\n${reference}\n\n`;
+            }
+
+            prompt += '请根据以上信息生成最佳提示词，直接输出提示词内容，不需要其他解释。';
+
+            return prompt;
+        }
+
+        async function callOpenAICompatible(api, systemPrompt, userPrompt) {
+            const imageContents = uploadedImages.map(img => ({
+                type: 'image_url',
+                image_url: { url: img.data }
+            }));
+
+            const messages = [
+                { role: 'system', content: systemPrompt },
+                {
+                    role: 'user',
+                    content: imageContents.length > 0
+                        ? [{ type: 'text', text: userPrompt }, ...imageContents]
+                        : userPrompt
+                }
+            ];
+
+            const response = await fetch(api.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${api.apiKey}`
+                },
+                body: JSON.stringify({
+                    model: api.model,
+                    messages: messages,
+                    max_tokens: 2000,
+                    temperature: 0.7
+                })
+            });
+
+            if (!response.ok) {
+                const err = await response.json().catch(() => ({}));
+                throw new Error(err.error?.message || `API 请求失败 (${response.status})`);
+            }
+
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+
+        async function callAnthropic(api, systemPrompt, userPrompt) {
+            const imageContents = uploadedImages.map(img => ({
+                type: 'image',
+                source: {
+                    type: 'base64',
+                    media_type: img.data.split(';')[0].split('/')[1],
+                    data: img.data.split(',')[1]
+                }
+            }));
+
+            const userContent = imageContents.length > 0
+                ? [{ type: 'text', text: userPrompt }, ...imageContents]
+                : userPrompt;
+
+            const response = await fetch(api.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': api.apiKey,
+                    'anthropic-version': '2023-06-01'
+                },
+                body: JSON.stringify({
+                    model: api.model,
+                    system: systemPrompt,
+                    messages: [{ role: 'user', content: userContent }],
+                    max_tokens: 2000
+                })
+            });
+
+            if (!response.ok) {
+                const err = await response.json().catch(() => ({}));
+                throw new Error(err.error?.message || `API 请求失败 (${response.status})`);
+            }
+
+            const data = await response.json();
+            return data.content[0].text;
+        }
+
+        async function callGoogle(api, systemPrompt, userPrompt) {
+            let content = userPrompt;
+
+            if (uploadedImages.length > 0) {
+                content = [];
+                uploadedImages.forEach(img => {
+                    content.push({
+                        text: userPrompt
+                    });
+                    content.push({
+                        inlineData: {
+                            mimeType: img.data.split(';')[0].split('/')[1],
+                            data: img.data.split(',')[1]
+                        }
+                    });
+                });
+            }
+
+            const response = await fetch(`${api.endpoint}/${api.model}:generateContent?key=${api.apiKey}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: Array.isArray(content) ? content : [{ text: content }]
+                    }],
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    },
+                    generationConfig: {
+                        maxOutputTokens: 2000,
+                        temperature: 0.7
+                    }
+                })
+            });
+
+            if (!response.ok) {
+                const err = await response.json().catch(() => ({}));
+                throw new Error(err.error?.message || `API 请求失败 (${response.status})`);
+            }
+
+            const data = await response.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        function copyOutput() {
+            const output = document.querySelector('.output-content');
+            if (!output) return;
+
+            navigator.clipboard.writeText(output.textContent).then(() => {
+                showToast('已复制到剪贴板', 'success');
+            }).catch(() => {
+                showToast('复制失败', 'error');
+            });
+        }
+
+        function clearAll() {
+            document.getElementById('descriptionInput').value = '';
+            document.getElementById('referencePrompt').value = '';
+            uploadedImages = [];
+            renderImagePreviews();
+            dialogs = [];
+            renderDialogs();
+            document.getElementById('outputArea').innerHTML = `
+                <div class="output-placeholder">
+                    <p>✨ 生成的提示词将显示在这里</p>
+                    <p style="margin-top: 8px; font-size: 13px;">填写左侧信息后点击生成</p>
+                </div>
+            `;
+            document.getElementById('copyBtn').style.display = 'none';
+        }
+
+        function renderHistory() {
+            const history = loadHistory();
+            const container = document.getElementById('historyList');
+
+            if (history.length === 0) {
+                container.innerHTML = '<div class="history-empty">暂无历史记录</div>';
+                return;
+            }
+
+            container.innerHTML = history.map(item => `
+                <div class="history-item" onclick="loadHistoryItem('${item.id}')">
+                    <div class="history-item-header">
+                        <span class="history-item-title">${escapeHtml(item.model)}</span>
+                        <span class="history-item-time">${item.time}</span>
+                    </div>
+                    <div class="history-item-preview">${escapeHtml(item.output.substring(0, 100))}...</div>
+                </div>
+            `).join('');
+        }
+
+        function loadHistoryItem(id) {
+            const history = loadHistory();
+            const item = history.find(h => h.id == id);
+            if (!item) return;
+
+            document.getElementById('outputArea').innerHTML = `<div class="output-content">${escapeHtml(item.output)}</div>`;
+            document.getElementById('copyBtn').style.display = 'block';
+            showToast('已加载历史记录', 'success');
+        }
+
+        function clearHistory() {
+            if (confirm('确定要清空所有历史记录吗？')) {
+                localStorage.removeItem(HISTORY_KEY);
+                renderHistory();
+                showToast('历史已清空', 'success');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.querySelector('.toast-message').textContent = message;
+            toast.querySelector('.toast-icon').textContent = type === 'success' ? '✓' : '✗';
+            toast.className = `toast ${type}`;
+
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-overlay')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>
